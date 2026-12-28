@@ -1,0 +1,45 @@
+name: ActSim
+
+# Runs the processor in the real simulator. Building that takes a while, so it is kept for the next time.
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: actsim-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # The versions that are known to work
+  ACT: master
+  STDLIB: master
+  ANNOTATE: master
+  ACTSIM: master
+
+jobs:
+  simulate:
+    name: ActSim
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - run: echo "ACT_HOME=$HOME/act-local" >> "$GITHUB_ENV" && echo "$HOME/act-local/bin" >> "$GITHUB_PATH"
+      - run: sudo apt-get update -q && sudo apt-get install -yq build-essential libedit-dev zlib1g-dev m4
+      - name: Build ActSim
+        run: |
+          mkdir -p "$ACT_HOME" ~/src
+          cd ~/src
+          get() { git init -q "$1" && git -C "$1" fetch -q --depth 1 "https://github.com/asyncvlsi/$1" "$2" && git -C "$1" checkout -q FETCH_HEAD && git -C "$1" rev-parse HEAD; }
+          get act "$ACT"; get stdlib "$STDLIB"; get annotate "$ANNOTATE"; get actsim "$ACTSIM"
+          export VLSI_TOOLS_SRC=~/src/act
+          (cd act && ./configure "$ACT_HOME" && ./build && make install) > act.log 2>&1 || { tail -40 act.log; exit 1; }
+          for part in stdlib annotate actsim; do
+            (cd $part && ./configure && { [ -x build.sh ] && ./build.sh || make depend && make; } && make install) > $part.log 2>&1 || { echo "== $part"; tail -40 $part.log; exit 1; }
+          done
+          ls "$ACT_HOME/bin"
+      - run: node --test tests/actsim.test.js
