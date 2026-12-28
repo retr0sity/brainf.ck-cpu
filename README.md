@@ -1,4 +1,6 @@
 # Brainf*ck CPU in ActSim
+**[Step through it in your browser](https://retr0sity.github.io/brainf.ck-cpu/)**
+
 ### Overview
 This project implements a custom CPU in ActSim designed to execute programs written in Brainfuck. Brainfuck is a minimalist programming language consisting of only eight commands. It operates on a linear memory tape and a data pointer that traverses this tape. More about Brainfuck: https://en.wikipedia.org/wiki/Brainfuck
 

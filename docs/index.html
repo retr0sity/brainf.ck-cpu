@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Brainf*ck CPU: eight instructions, no clock</title>
+<meta name="description" content="A processor without a clock that runs the language with only eight commands. Step through it in your browser.">
+<meta property="og:title" content="Brainf*ck CPU">
+<meta property="og:description" content="Eight instructions, no clock. Step through the processor in your browser.">
+<meta property="og:image" content="https://retr0sity.github.io/brainf.ck-cpu/preview.png">
+<meta property="og:url" content="https://retr0sity.github.io/brainf.ck-cpu/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/bricolage-grotesque.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script src="model.js" defer></script>
+<script src="machine.js" defer></script>
+</head>
+<body>
+<header class="top wrap">
+  <a class="name" href="#start">Brainf*ck CPU</a>
+  <nav><a href="#how">How it works</a><a href="#run">Run it</a><a href="https://github.com/retr0sity/brainf.ck-cpu">Code</a></nav>
+</header>
+
+<main id="start">
+<section class="hero wrap">
+  <h1>Eight instructions.<br>No clock.</h1>
+  <p class="lead">Brainf*ck is a programming language with only eight commands. This processor runs them directly, and it has no clock to keep it in step. Its two halves simply wait for each other.</p>
+</section>
+
+<section class="wrap" aria-labelledby="demo-title">
+  <h2 id="demo-title" class="hidden">Try it</h2>
+  <div class="demo">
+    <div class="setup">
+      <label class="pick">Program <select id="example"></select></label>
+      <label class="code">Commands <textarea id="program" rows="2" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea></label>
+      <label class="feed">Input, 0 to 255 <input id="input" autocomplete="off" inputmode="text"></label>
+    </div>
+    <div class="machine">
+      <div class="memory">
+        <h3>Instruction memory</h3>
+        <div id="tokens" role="img" aria-label="The program"></div>
+      </div>
+      <div class="lanes" aria-hidden="true">
+        <div class="lane go"><span>instruction</span><b id="sent">·</b></div>
+        <div class="lane back"><span>answer</span><b id="answer">·</b></div>
+      </div>
+      <div class="cpu">
+        <h3>Processor</h3>
+        <div class="now"><b id="symbol">·</b><p id="doing" role="status"></p></div>
+      </div>
+    </div>
+    <div class="tape" role="img" aria-label="The data cells"><div id="cells"></div><i class="head"></i></div>
+    <div class="controls">
+      <button id="go" class="main" type="button">Run</button>
+      <button id="step" type="button">Step</button>
+      <button id="finish" type="button">Skip to the end</button>
+      <button id="reset" type="button">Start over</button>
+      <label class="speed">Speed <input id="speed" type="range" min="0" max="6" value="2"></label>
+      <p class="count"><span id="steps">0</span> steps</p>
+    </div>
+    <div class="result"><h3>Output</h3><p id="output"></p></div>
+  </div>
+  <p class="note">This is a simulation in your browser. <a href="https://github.com/retr0sity/brainf.ck-cpu/blob/main/tests/actsim.test.js">A test</a> runs the same programs in ActSim, the simulator the processor was designed in, and compares the output.</p>
+</section>
+
+<section id="how" class="wrap">
+  <h2>The whole language fits in three bits</h2>
+  <p class="lead">Eight commands need eight numbers, so each instruction is only three bits long. The data is a long row of cells, and a pointer says which one is in use.</p>
+  <ol class="codes">
+    <li><b>&gt;</b><code>000</code><span>Move one cell right</span></li>
+    <li><b>&lt;</b><code>001</code><span>Move one cell left</span></li>
+    <li><b>+</b><code>010</code><span>Add one to the cell</span></li>
+    <li><b>-</b><code>011</code><span>Take one from the cell</span></li>
+    <li><b>.</b><code>100</code><span>Send the cell out</span></li>
+    <li><b>,</b><code>101</code><span>Read input into the cell</span></li>
+    <li><b>[</b><code>110</code><span>Skip the loop if the cell is 0</span></li>
+    <li><b>]</b><code>111</code><span>Repeat the loop if it isn't</span></li>
+  </ol>
+</section>
+
+<section class="wrap talk">
+  <div>
+    <h2>Two halves that take turns</h2>
+    <p class="lead">In most processors a clock ticks and everything moves at once. Here, the memory sends an instruction and waits. The processor does the work and sends back one of three answers, and only then does the next instruction leave.</p>
+    <p>This style is called asynchronous design. The circuit is described in ACT, a language made for it, where <code>!</code> means send and <code>?</code> means receive.</p>
+  </div>
+  <div class="answers">
+    <dl>
+      <div><dt>0</dt><dd>Go on with the next one</dd></div>
+      <div><dt>1</dt><dd>The cell is 0, so skip the loop</dd></div>
+      <div><dt>2</dt><dd>Go back and repeat the loop</dd></div>
+    </dl>
+    <pre><code data-from="CPU.act">[]ins=2-&gt;dataArray[datap]:=dataArray[datap]+1;insback!0
+…
+[]ins=7-&gt;[dataArray[datap]!=0-&gt;insback!2
+        []dataArray[datap]=0-&gt;insback!0
+        ]</code></pre>
+  </div>
+</section>
+
+<section class="wrap">
+  <h2>How much fits</h2>
+  <dl class="sizes">
+    <div><dt>511</dt><dd>instructions in a program</dd></div>
+    <div><dt>2,048</dt><dd>data cells</dd></div>
+    <div><dt>8 bits</dt><dd>in each cell, so 255 plus 1 is 0 again</dd></div>
+  </dl>
+</section>
+
+<section class="wrap limit">
+  <div>
+    <h2>Where it gets stuck</h2>
+    <p class="lead">A loop inside a loop doesn't work yet. To jump, the memory looks for the nearest bracket, and that isn't always the matching one. The outer loop then jumps back into the inner loop, and the program never ends.</p>
+    <p>Counting the brackets on the way would fix it.</p>
+  </div>
+  <div class="wrong">
+    <p class="line" aria-label="Example program: plus plus, open bracket, right, plus plus, open bracket, right, plus, left, minus, close bracket, left, minus, close bracket"><span>++</span><span class="should">[</span><span>&gt;++</span><span class="does">[</span><span>&gt;+&lt;-</span><span>]</span><span>&lt;-</span><span class="from">]</span></p>
+    <p class="key"><span class="should">[</span> where it should go <br><span class="does">[</span> where it goes</p>
+    <button id="show-limit" type="button">See it happen</button>
+  </div>
+</section>
+
+<section id="run" class="wrap run">
+  <div>
+    <h2>Run it yourself</h2>
+    <p>You need <a href="https://github.com/asyncvlsi/actflow">ActSim</a>, on Linux. This example multiplies 5 by 2.</p>
+    <pre><code>git clone https://github.com/retr0sity/brainf.ck-cpu
+cd brainf.ck-cpu
+bash ./testmul.sh
+source testmul.scr    # once ActSim has started</code></pre>
+  </div>
+  <div>
+    <h2>Made by four people</h2>
+    <ul class="team"><li>Leo Moe</li><li>Kunal Gurudath Athikary</li><li><a href="https://retr0sity.github.io/">Ioannis Karkalas</a></li><li>Arjun Babu Anand</li></ul>
+  </div>
+</section>
+</main>
+
+<footer class="wrap"><p>More about the language: <a href="https://en.wikipedia.org/wiki/Brainfuck">Wikipedia</a></p><p><a href="https://github.com/retr0sity/brainf.ck-cpu">Read the code on GitHub</a></p></footer>
+</body>
+</html>
