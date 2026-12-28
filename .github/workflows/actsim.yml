@@ -16,10 +16,10 @@ concurrency:
 
 env:
   # The versions that are known to work
-  ACT: master
-  STDLIB: master
-  ANNOTATE: master
-  ACTSIM: master
+  ACT: HEAD
+  STDLIB: HEAD
+  ANNOTATE: HEAD
+  ACTSIM: HEAD
 
 jobs:
   simulate:

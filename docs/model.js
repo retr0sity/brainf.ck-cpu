@@ -10,6 +10,7 @@ class Machine {
   constructor(program, input = []) {
     this.program = program;
     this.input = [...input];
+    this.taken = 0; // how much input was read
     this.output = [];
     this.cells = new Uint8Array(2048);
     this.pointer = 0;
@@ -30,6 +31,7 @@ class Machine {
     if (code === 5) {
       if (!this.input.length) { this.state = 'waiting'; return null; }
       cells[this.pointer] = this.input.shift();
+      this.taken++;
     }
     if (code === 6 && cells[this.pointer] === 0) answer = 1;
     if (code === 7 && cells[this.pointer] !== 0) answer = 2;
