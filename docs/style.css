@@ -87,9 +87,9 @@ main > .hero { margin-bottom: 0; }
 .codes b { font: 700 2.7rem/1.1 var(--mono); color: var(--cpu); }
 .codes code { color: var(--mem); font-weight: 700; font-size: 1.05rem; }
 .codes span { grid-column: 1 / -1; margin-top: 6px; line-height: 1.35; }
-.talk, .limit, .run { display: grid; grid-template-columns: 1fr 1fr; gap: 32px 64px; align-items: center; }
-.talk > *, .limit > *, .run > * { min-width: 0; }
-.talk .lead + p, .limit .lead + p { margin-top: 14px; color: var(--soft); max-width: 56ch; }
+.talk, .loops, .run { display: grid; grid-template-columns: 1fr 1fr; gap: 32px 64px; align-items: center; }
+.talk > *, .loops > *, .run > * { min-width: 0; }
+.talk .lead + p, .loops .lead + p { margin-top: 14px; color: var(--soft); max-width: 56ch; }
 .answers dl { display: grid; gap: 8px; }
 .answers dl div { display: flex; align-items: center; gap: 16px; }
 .answers dt { flex: none; width: 46px; height: 46px; display: grid; place-items: center; border-radius: 11px; background: var(--cpu); color: var(--on); font: 700 1.35rem var(--mono); }
@@ -116,7 +116,7 @@ footer { border-top: 2px solid var(--ink); padding-block: 24px 40px; display: fl
   #tokens { height: 106px; } .now { min-height: 108px; }
   #symbol { width: 76px; height: 88px; font-size: 3rem; }
   .codes { grid-template-columns: 1fr 1fr; }
-  .talk, .limit, .run { grid-template-columns: minmax(0, 1fr); }
+  .talk, .loops, .run { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 520px) {
   .setup, .memory, .cpu, .controls, .result { padding-inline: 16px; }

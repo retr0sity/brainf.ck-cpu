@@ -36,23 +36,21 @@ class Machine {
     if (code === 6 && cells[this.pointer] === 0) answer = 1;
     if (code === 7 && cells[this.pointer] !== 0) answer = 2;
 
-    // The memory looks for the nearest bracket, not for the one that belongs to it
+    // The memory counts the brackets it passes, until it is at the one that belongs to this one
     if (answer) {
-      const wanted = answer === 1 ? 7 : 6, way = answer === 1 ? 1 : 511;
-      let tries = 0;
-      while (program[this.ip] !== wanted && tries++ < 512) this.ip = (this.ip + way) % 512;
-      if (tries > 512) { this.state = 'lost'; return { from, code, answer }; }
+      const same = answer === 1 ? 6 : 7, partner = answer === 1 ? 7 : 6, way = answer === 1 ? 1 : 511;
+      let depth = 1, tries = 0;
+      while (depth && tries++ < 512) {
+        this.ip = (this.ip + way) % 512;
+        if (program[this.ip] === same) depth++;
+        if (program[this.ip] === partner) depth--;
+      }
+      if (depth) { this.state = 'lost'; return { from, code, answer }; }
     }
     this.ip++;
     this.steps++;
     this.state = this.ip >= program.length ? 'done' : 'ready';
     return { from, code, answer };
-  }
-
-  // Loops inside loops: the nearest bracket is then sometimes the wrong one
-  static nested(program) {
-    let depth = 0;
-    return program.some((code) => { depth += code === 6 ? 1 : code === 7 ? -1 : 0; return depth > 1; });
   }
 }
 

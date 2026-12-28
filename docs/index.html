@@ -108,16 +108,16 @@
   </dl>
 </section>
 
-<section class="wrap limit">
+<section class="wrap loops">
   <div>
-    <h2>Where it gets stuck</h2>
-    <p class="lead">A loop inside a loop doesn't work yet. To jump, the memory looks for the nearest bracket, and that isn't always the matching one. The outer loop then jumps back into the inner loop, and the program never ends.</p>
-    <p>Counting the brackets on the way would fix it.</p>
+    <h2>Loops inside loops</h2>
+    <p class="lead">To repeat a loop, the memory has to walk back to its opening bracket. The nearest one can belong to another loop, so it counts: one up for every closing bracket on the way, one down for every opening one. At zero, it has found the right one.</p>
+    <p>The first version stopped at the nearest bracket, and programs like this one never ended.</p>
   </div>
   <div class="wrong">
-    <p class="line" aria-label="Example program: plus plus, open bracket, right, plus plus, open bracket, right, plus, left, minus, close bracket, left, minus, close bracket"><span>++</span><span class="should">[</span><span>&gt;++</span><span class="does">[</span><span>&gt;+&lt;-</span><span>]</span><span>&lt;-</span><span class="from">]</span></p>
-    <p class="key"><span class="should">[</span> where it should go <br><span class="does">[</span> where it goes</p>
-    <button id="show-limit" type="button">See it happen</button>
+    <p class="line" role="img" aria-label="A program with a loop inside a loop. The last closing bracket belongs to the first opening bracket, not to the nearest one."><span>+++</span><span class="should">[</span><span>&gt;++++</span><span class="does">[</span><span>&gt;+&lt;-</span><span>]</span><span>&lt;-</span><span class="from">]</span></p>
+    <p class="key"><span class="should">[</span> the matching one <br><span class="does">[</span> the nearest one</p>
+    <button id="show-loops" type="button">Run a loop in a loop</button>
   </div>
 </section>
 
