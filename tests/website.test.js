@@ -15,5 +15,6 @@ test('the simulation knows when it has to stop', () => {
   assert.deepEqual(run('comments are fine: ++.').output, [2]);
   assert.equal(run('[+').state, 'lost');
   assert.equal(run('<.').pointer, 2047);
-  assert.ok(Machine.nested(Machine.translate('[[]]')) && !Machine.nested(Machine.translate('[][]')));
+  assert.deepEqual(run('+++[>++++[>+<-]<-]>>.').output, [12]);
+  assert.equal(run('+[]').state, 'ready', 'a program that never ends');
 });

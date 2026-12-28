@@ -6,7 +6,7 @@
     'Square of 5': ['+++++ [ > +++++ < - ] > .', ''],
     'Count down': ['+++++[.-]', ''],
     'Below zero': ['+.-.-.', ''],
-    'Loop in a loop': ['++[>++[>+<-]<-]>>.', ''],
+    'Loop in a loop': ['+++[>++++[>+<-]<-]>>.', ''],
   };
   const speeds = [1, 2.5, 5, 12, 30, 60, 240]; // steps in a second
   const enough = 100000;
@@ -100,7 +100,7 @@
       show(words(done.code, done.answer));
     }
     after();
-    if (machine.state === 'ready') show(`Still going after ${enough.toLocaleString('en')} more steps.${Machine.nested(machine.program) ? ' A loop inside a loop sent it to the wrong bracket.' : ''}`);
+    if (machine.state === 'ready') show(`Still going after ${enough.toLocaleString('en')} more steps. This program may never end.`);
     draw();
   }
 
@@ -119,7 +119,7 @@
     show(!input ? 'Input takes whole numbers from 0 to 255, with commas between them.'
       : program.length > Machine.most ? `Only the first ${Machine.most} instructions fit.`
         : !program.length ? 'Type a program with the eight commands.'
-          : Machine.nested(program) ? 'This program has a loop inside a loop. The processor may get stuck.' : 'Ready. The first instruction is waiting in the memory.');
+          : 'Ready. The first instruction is waiting in the memory.');
     draw();
   }
 
@@ -144,6 +144,6 @@
   $('step').onclick = () => { pause(); step(); };
   $('finish').onclick = finish;
   $('reset').onclick = reset;
-  $('show-limit').onclick = () => { load('Loop in a loop'); $('speed').value = 3; document.querySelector('.demo').scrollIntoView(); $('go').click(); };
+  $('show-loops').onclick = () => { load('Loop in a loop'); $('speed').value = 3; document.querySelector('.demo').scrollIntoView(); $('go').click(); };
   load('Addition');
 })();

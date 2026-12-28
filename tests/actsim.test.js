@@ -38,6 +38,10 @@ const programs = {
   skipped_loop: ['[+++.]++.', []],
   echo: [',.,.,.', [7, 0, 255]],
   two_loops: ['+++[>++<-]>[>++<-]>.', []],
+  loop_in_loop: ['+++[>++++[>+<-]<-]>>.', []],
+  three_deep: ['++[>++[>++[>+<-]<-]<-]>>>.', []],
+  skip_with_loops_inside: ['[+[-]+[.]]++.', []],
+  input_times_input: [',>,<[>[>+>+<<-]>>[<<+>>-]<<<-]>>.', [7, 6]],
 };
 for (const [name, [text, input]] of Object.entries(programs)) test(name, () => {
   const program = Machine.translate(text), machine = model(program, input);
@@ -55,10 +59,9 @@ test('multiplying, from testmul.act', () => {
   assert.deepEqual(model(program, []).output, real.output);
 });
 
-test('a loop in a loop never ends, as the website says', () => {
-  const program = Machine.translate('++[>++[>+<-]<-]>>.'), machine = model(program, []);
-  assert.deepEqual([machine.output, machine.state], [[], 'ready']);
-  const real = simulate('nested', bench(program, []), 'advance 200000\nexit\n');
-  assert.deepEqual(real.output, [], real.text);
-  assert.doesNotMatch(real.text, /out of (the )?program/);
+test('multiplying two other numbers in testmul.act', () => {
+  // The same program for 4 x 3. With the nearest bracket instead of the matching one, only b=2 worked.
+  const program = Machine.translate('++++>+++<[>>+>+>+<<<<-]>-[>>[<+>-]>[<<<<+>>>>-]<<<<[>>>+>+<<<<-]>-]>.');
+  const real = simulate('four_by_three', bench(program, []), 'cycle\nexit\n');
+  assert.deepEqual([real.output, model(program, []).output], [[12], [12]], real.text);
 });
