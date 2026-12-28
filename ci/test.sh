@@ -5,6 +5,7 @@ failed=()
 
 node ci/check-repo.js || failed+=('repository check')
 python3 -m unittest discover tests || failed+=('Python tests')
+node --test tests/website.test.js || failed+=('website tests')
 
 if [ ${#failed[@]} -gt 0 ]; then printf 'FAILED: %s\n' "${failed[@]}"; exit 1; fi
 echo 'Everything passed'

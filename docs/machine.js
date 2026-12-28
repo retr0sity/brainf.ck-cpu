@@ -2,11 +2,11 @@
 (() => {
   const $ = (id) => document.getElementById(id), calm = matchMedia('(prefers-reduced-motion: reduce)');
   const examples = {
-    'Add two numbers': [',>,[-<+>]<.', '5, 11'],
+    'Addition': [',>,[-<+>]<.', '5, 11'],
     'Square of 5': ['+++++ [ > +++++ < - ] > .', ''],
     'Count down': ['+++++[.-]', ''],
-    'Go below zero': ['+.-.-.', ''],
-    'Loop in a loop (gets stuck)': ['++[>++[>+<-]<-]>>.', ''],
+    'Below zero': ['+.-.-.', ''],
+    'Loop in a loop': ['++[>++[>+<-]<-]>>.', ''],
   };
   const speeds = [1, 2.5, 5, 12, 30, 60, 240]; // steps in a second
   const enough = 100000;
@@ -144,6 +144,6 @@
   $('step').onclick = () => { pause(); step(); };
   $('finish').onclick = finish;
   $('reset').onclick = reset;
-  $('show-limit').onclick = () => { load('Loop in a loop (gets stuck)'); $('speed').value = 3; document.querySelector('.demo').scrollIntoView(); $('go').click(); };
-  load('Add two numbers');
+  $('show-limit').onclick = () => { load('Loop in a loop'); $('speed').value = 3; document.querySelector('.demo').scrollIntoView(); $('go').click(); };
+  load('Addition');
 })();

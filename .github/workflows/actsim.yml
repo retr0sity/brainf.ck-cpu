@@ -1,10 +1,9 @@
 name: ActSim
 
-# Runs the processor in the real simulator. Building that takes a while, so it is kept for the next time.
+# Builds the real simulator (a few minutes) and runs the processor in it, when something changes that matters for that
 on:
   pull_request:
-  push:
-    branches: [main]
+    paths: ['*.act', 'docs/model.js', 'tests/actsim.test.js', '.github/workflows/actsim.yml']
   workflow_dispatch:
 
 permissions:
@@ -14,32 +13,25 @@ concurrency:
   group: actsim-${{ github.ref }}
   cancel-in-progress: true
 
-env:
-  # The versions that are known to work
-  ACT: HEAD
-  STDLIB: HEAD
-  ANNOTATE: HEAD
-  ACTSIM: HEAD
-
 jobs:
   simulate:
     name: ActSim
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
       - run: echo "ACT_HOME=$HOME/act-local" >> "$GITHUB_ENV" && echo "$HOME/act-local/bin" >> "$GITHUB_PATH"
       - run: sudo apt-get update -q && sudo apt-get install -yq build-essential libedit-dev zlib1g-dev m4
       - name: Build ActSim
         run: |
-          mkdir -p "$ACT_HOME" ~/src
-          cd ~/src
-          get() { git init -q "$1" && git -C "$1" fetch -q --depth 1 "https://github.com/asyncvlsi/$1" "$2" && git -C "$1" checkout -q FETCH_HEAD && git -C "$1" rev-parse HEAD; }
-          get act "$ACT"; get stdlib "$STDLIB"; get annotate "$ANNOTATE"; get actsim "$ACTSIM"
+          mkdir -p "$ACT_HOME" ~/src && cd ~/src
+          # Versions that are known to work
+          get() { git init -q "$1" && cd "$1" && git remote add origin "https://github.com/asyncvlsi/$1" && git fetch -q --depth 1 origin "$2" && git checkout -q FETCH_HEAD; }
+          part() { echo "== $1"; ( set -e; get "$1" "$2"; eval "$3" ) > "$1.log" 2>&1 || { tail -60 "$1.log"; exit 1; }; }
           export VLSI_TOOLS_SRC=~/src/act
-          (cd act && ./configure "$ACT_HOME" && ./build && make install) > act.log 2>&1 || { tail -40 act.log; exit 1; }
-          for part in stdlib annotate actsim; do
-            (cd $part && ./configure && { [ -x build.sh ] && ./build.sh || make depend && make; } && make install) > $part.log 2>&1 || { echo "== $part"; tail -40 $part.log; exit 1; }
-          done
-          ls "$ACT_HOME/bin"
+          part act 1f1589b3262f3dcd0971c9eac655f191dd2700c5 './configure "$ACT_HOME"; ./build; make install'
+          part annotate 602333a2249126647ea8ce8ff386247eaeaa6137 'make install_inc; make; make install'
+          part stdlib b9fdc94d1cd818703873bb282443c6cd027b441c 'make install'
+          part actsim e34bfe31527778b02aaaed9287eaa02efffb1ec6 './configure; ./build.sh; make install'
+          command -v actsim
       - run: node --test tests/actsim.test.js
