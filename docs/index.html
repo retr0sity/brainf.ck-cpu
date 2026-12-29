@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Brainf*ck CPU: eight instructions, no clock</title>
-<meta name="description" content="A processor without a clock that runs the language with only eight commands. Step through it in your browser.">
-<meta property="og:title" content="Brainf*ck CPU">
-<meta property="og:description" content="Eight instructions, no clock. Step through the processor in your browser.">
+<title>A Brainf*ck processor, explained</title>
+<meta name="description" content="A processor that runs Brainf*ck directly and works without a clock. An interactive explanation of how it does that.">
+<meta property="og:title" content="A Brainf*ck processor">
+<meta property="og:description" content="It runs the language directly and works without a clock. Step through a program to see how.">
 <meta property="og:image" content="https://retr0sity.github.io/brainf.ck-cpu/preview.png">
 <meta property="og:url" content="https://retr0sity.github.io/brainf.ck-cpu/">
 <meta name="twitter:card" content="summary_large_image">
@@ -17,19 +17,17 @@
 <script src="machine.js" defer></script>
 </head>
 <body>
-<header class="top wrap">
-  <a class="name" href="#start">Brainf*ck CPU</a>
-  <nav><a href="#how">How it works</a><a href="#run">Run it</a><a href="https://github.com/retr0sity/brainf.ck-cpu">Code</a></nav>
-</header>
+<header class="top"><a href="https://retr0sity.github.io/">Ioannis Karkalas</a><a href="https://github.com/retr0sity/brainf.ck-cpu">Code on GitHub</a></header>
 
-<main id="start">
-<section class="hero wrap">
-  <h1>Eight instructions.<br>No clock.</h1>
-  <p class="lead">Brainf*ck is a programming language with only eight commands. This processor runs them directly, and it has no clock to keep it in step. Its two halves simply wait for each other.</p>
-</section>
+<main>
+<h1>A Brainf*ck processor</h1>
+<p class="sub">How a processor can run a programming language directly, without a clock</p>
 
-<section class="wrap" aria-labelledby="demo-title">
-  <h2 id="demo-title" class="hidden">Try it</h2>
+<p><a href="https://en.wikipedia.org/wiki/Brainfuck">Brainf*ck</a> is a programming language with only eight commands. It is almost useless for writing real programs, but it is small enough to build a whole processor around.</p>
+<p>I designed this one with three others while studying. It exists as a circuit description that runs in a simulator, not as a physical chip.</p>
+<p>The program below adds two numbers. Press <b>Step</b> to carry out one instruction at a time, and watch the instruction go to the processor and the answer come back. You can also choose another program, or write your own.</p>
+
+<section class="wide" aria-label="Interactive demonstration">
   <div class="demo">
     <div class="setup">
       <label class="pick">Program <select id="example"></select></label>
@@ -61,80 +59,56 @@
     </div>
     <div class="result"><h3>Output</h3><p id="output"></p></div>
   </div>
-  <p class="note">This is a simulation in your browser. <a href="https://github.com/retr0sity/brainf.ck-cpu/blob/main/tests/actsim.test.js">A test</a> runs the same programs in ActSim, the simulator the processor was designed in, and compares the output.</p>
+  <p class="note">This is a simulation in your browser. <a href="https://github.com/retr0sity/brainf.ck-cpu/blob/main/tests/actsim.test.js">A test</a> runs the same programs in ActSim, the simulator we designed the processor in, and compares the output.</p>
 </section>
 
-<section id="how" class="wrap">
-  <h2>The whole language fits in three bits</h2>
-  <p class="lead">Eight commands need eight numbers, so each instruction is only three bits long. The data is a long row of cells, and a pointer says which one is in use.</p>
-  <ol class="codes">
-    <li><b>&gt;</b><code>000</code><span>Move one cell right</span></li>
-    <li><b>&lt;</b><code>001</code><span>Move one cell left</span></li>
-    <li><b>+</b><code>010</code><span>Add one to the cell</span></li>
-    <li><b>-</b><code>011</code><span>Take one from the cell</span></li>
-    <li><b>.</b><code>100</code><span>Send the cell out</span></li>
-    <li><b>,</b><code>101</code><span>Read input into the cell</span></li>
-    <li><b>[</b><code>110</code><span>Skip the loop if the cell is 0</span></li>
-    <li><b>]</b><code>111</code><span>Repeat the loop if it isn't</span></li>
-  </ol>
-</section>
+<h2>The eight instructions</h2>
+<p>A Brainf*ck program works on a long row of cells. Each cell holds a number, and a pointer marks the cell that is in use. The commands move the pointer, change the number, or repeat a part of the program.</p>
+<p>Normally a program is first translated into instructions for the processor. Here, each command is one instruction. Eight different instructions fit in three bits:</p>
+<table>
+  <tr><th>Command</th><th>Bits</th><th>What it does</th></tr>
+  <tr><td><b>&gt;</b></td><td><code>000</code></td><td>Move one cell right</td></tr>
+  <tr><td><b>&lt;</b></td><td><code>001</code></td><td>Move one cell left</td></tr>
+  <tr><td><b>+</b></td><td><code>010</code></td><td>Add one to the cell</td></tr>
+  <tr><td><b>-</b></td><td><code>011</code></td><td>Take one from the cell</td></tr>
+  <tr><td><b>.</b></td><td><code>100</code></td><td>Send the cell out</td></tr>
+  <tr><td><b>,</b></td><td><code>101</code></td><td>Read input into the cell</td></tr>
+  <tr><td><b>[</b></td><td><code>110</code></td><td>Skip the loop if the cell is 0</td></tr>
+  <tr><td><b>]</b></td><td><code>111</code></td><td>Repeat the loop if it isn't</td></tr>
+</table>
+<p>There is room for 511 instructions and 2,048 cells. A cell holds 8 bits, so adding one to 255 gives 0 again.</p>
 
-<section class="wrap talk">
-  <div>
-    <h2>Two halves that take turns</h2>
-    <p class="lead">In most processors a clock ticks and everything moves at once. Here, the memory sends an instruction and waits. The processor does the work and sends back one of three answers, and only then does the next instruction leave.</p>
-    <p>This style is called asynchronous design. The circuit is described in ACT, a language made for it, where <code>!</code> means send and <code>?</code> means receive.</p>
-  </div>
-  <div class="answers">
-    <dl>
-      <div><dt>0</dt><dd>Go on with the next one</dd></div>
-      <div><dt>1</dt><dd>The cell is 0, so skip the loop</dd></div>
-      <div><dt>2</dt><dd>Go back and repeat the loop</dd></div>
-    </dl>
-    <pre><code data-from="CPU.act">[]ins=2-&gt;dataArray[datap]:=dataArray[datap]+1;insback!0
+<h2>Working without a clock</h2>
+<p>In most processors, a clock ticks and all parts move on together. This one has no clock. It has two parts that wait for each other: the memory that holds the program, and the processor that does the work.</p>
+<p>The memory sends an instruction and waits. The processor carries it out and sends back one of three answers. Only then does the memory send the next instruction.</p>
+<dl class="answers">
+  <div><dt>0</dt><dd>Go on with the next one</dd></div>
+  <div><dt>1</dt><dd>The cell is 0, so skip the loop</dd></div>
+  <div><dt>2</dt><dd>Go back and repeat the loop</dd></div>
+</dl>
+<p>This is called asynchronous design. We described the circuit in ACT, a language made for it. In the part below, <code>insback!0</code> means "send the answer 0". The first line is the <code>+</code> command, the others are <code>]</code>:</p>
+<pre><code data-from="CPU.act">[]ins=2-&gt;dataArray[datap]:=dataArray[datap]+1;insback!0
 …
 []ins=7-&gt;[dataArray[datap]!=0-&gt;insback!2
         []dataArray[datap]=0-&gt;insback!0
         ]</code></pre>
-  </div>
-</section>
 
-<section class="wrap">
-  <h2>How much fits</h2>
-  <dl class="sizes">
-    <div><dt>511</dt><dd>instructions in a program</dd></div>
-    <div><dt>2,048</dt><dd>data cells</dd></div>
-    <div><dt>8 bits</dt><dd>in each cell, so 255 plus 1 is 0 again</dd></div>
-  </dl>
-</section>
+<h2>Finding the matching bracket</h2>
+<p>When a loop has to repeat, the memory walks back through the program until it finds the opening bracket. The first bracket it meets can belong to another loop:</p>
+<div class="wrong">
+  <p class="line" role="img" aria-label="A program with a loop inside a loop. The last closing bracket belongs to the first opening bracket, not to the nearest one."><span>+++</span><span class="should">[</span><span>&gt;++++</span><span class="does">[</span><span>&gt;+&lt;-</span><span>]</span><span>&lt;-</span><span class="from">]</span></p>
+  <p class="key"><span class="should">[</span> the matching one <br><span class="does">[</span> the nearest one</p>
+  <button id="show-loops" type="button">Run a loop in a loop</button>
+</div>
+<p>So the memory counts. It starts at one, adds one for every closing bracket on the way, and takes one off for every opening bracket. When it reaches zero, it is at the right one.</p>
+<p>Our first version stopped at the nearest bracket, so a loop inside a loop never ended.</p>
 
-<section class="wrap loops">
-  <div>
-    <h2>Loops inside loops</h2>
-    <p class="lead">To repeat a loop, the memory has to walk back to its opening bracket. The nearest one can belong to another loop, so it counts: one up for every closing bracket on the way, one down for every opening one. At zero, it has found the right one.</p>
-    <p>The first version stopped at the nearest bracket, and programs like this one never ended.</p>
-  </div>
-  <div class="wrong">
-    <p class="line" role="img" aria-label="A program with a loop inside a loop. The last closing bracket belongs to the first opening bracket, not to the nearest one."><span>+++</span><span class="should">[</span><span>&gt;++++</span><span class="does">[</span><span>&gt;+&lt;-</span><span>]</span><span>&lt;-</span><span class="from">]</span></p>
-    <p class="key"><span class="should">[</span> the matching one <br><span class="does">[</span> the nearest one</p>
-    <button id="show-loops" type="button">Run a loop in a loop</button>
-  </div>
-</section>
-
-<section id="run" class="wrap run">
-  <div>
-    <h2>Run it yourself</h2>
-    <p>You need <a href="https://github.com/asyncvlsi/actflow">ActSim</a>, on Linux. This example multiplies 5 by 2.</p>
-  </div>
-  <div>
-    <pre><code>git clone https://github.com/retr0sity/brainf.ck-cpu
+<h2 id="run">Running it</h2>
+<p>You need Linux and <a href="https://github.com/asyncvlsi/actflow">ActSim</a>. This example multiplies 5 by 2:</p>
+<pre><code>git clone https://github.com/retr0sity/brainf.ck-cpu
 cd brainf.ck-cpu
 bash ./testmul.sh
 source testmul.scr    # once ActSim has started</code></pre>
-  </div>
-</section>
 </main>
-
-<footer class="wrap"><p>More about the language: <a href="https://en.wikipedia.org/wiki/Brainfuck">Wikipedia</a></p><p><a href="https://github.com/retr0sity/brainf.ck-cpu">Read the code on GitHub</a></p></footer>
 </body>
 </html>
