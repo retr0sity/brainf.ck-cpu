@@ -15,6 +15,7 @@
 <link rel="stylesheet" href="style.css">
 <script src="model.js" defer></script>
 <script src="machine.js" defer></script>
+<script src="https://retr0sity.github.io/stats.js" defer></script>
 </head>
 <body>
 <header class="top wrap">
@@ -34,7 +35,7 @@
   <p class="try">This program adds two numbers. Press <b>Step</b> to carry out one instruction at a time, and watch it go to the processor and the answer come back.</p>
   <div class="demo">
     <div class="setup">
-      <label class="pick">Program <select id="example"></select></label>
+      <label class="pick">Program <select data-stat="Choose a program" id="example"></select></label>
       <label class="code">Commands <textarea id="program" rows="2" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea></label>
       <label class="feed">Input, 0 to 255 <input id="input" autocomplete="off" inputmode="text"></label>
     </div>
@@ -54,11 +55,11 @@
     </div>
     <div class="tape" role="img" aria-label="The data cells"><div id="cells"></div><i class="head"></i></div>
     <div class="controls">
-      <button id="go" class="main" type="button">Run</button>
-      <button id="step" type="button">Step</button>
-      <button id="finish" type="button">Skip to the end</button>
-      <button id="reset" type="button">Start over</button>
-      <label class="speed">Speed <input id="speed" type="range" min="0" max="6" value="2"></label>
+      <button data-stat="Run" id="go" class="main" type="button">Run</button>
+      <button data-stat="Step" id="step" type="button">Step</button>
+      <button data-stat="Skip to the end" id="finish" type="button">Skip to the end</button>
+      <button data-stat="Start over" id="reset" type="button">Start over</button>
+      <label class="speed">Speed <input data-stat="Change the speed" id="speed" type="range" min="0" max="6" value="2"></label>
       <p class="count"><span id="steps">0</span> steps</p>
     </div>
     <div class="result"><h3>Output</h3><p id="output"></p></div>
@@ -119,7 +120,7 @@
   <div class="wrong">
     <p class="line" role="img" aria-label="A program with a loop inside a loop. The last closing bracket belongs to the first opening bracket, not to the nearest one."><span>+++</span><span class="should">[</span><span>&gt;++++</span><span class="does">[</span><span>&gt;+&lt;-</span><span>]</span><span>&lt;-</span><span class="from">]</span></p>
     <p class="key"><span class="should">[</span> the matching one <br><span class="does">[</span> the nearest one</p>
-    <button id="show-loops" type="button">Run a loop in a loop</button>
+    <button data-stat="Run a loop in a loop" id="show-loops" type="button">Run a loop in a loop</button>
   </div>
 </section>
 
@@ -137,6 +138,6 @@ source testmul.scr    # once ActSim has started</code></pre>
 </section>
 </main>
 
-<footer class="wrap"><p>More about the language: <a href="https://en.wikipedia.org/wiki/Brainfuck">Wikipedia</a></p><p><a href="https://github.com/retr0sity/brainf.ck-cpu">Read the code on GitHub</a></p></footer>
+<footer class="wrap"><p>More about the language: <a href="https://en.wikipedia.org/wiki/Brainfuck">Wikipedia</a></p><p><a href="https://github.com/retr0sity/brainf.ck-cpu">Read the code on GitHub</a> · <a href="https://retr0sity.github.io/privacy/">Privacy</a></p></footer>
 </body>
 </html>
